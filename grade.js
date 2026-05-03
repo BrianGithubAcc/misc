@@ -20,13 +20,14 @@
     };
   });
 
-  const totalCredits = courses.reduce((sum, c) => sum + (c.credits || 0), 0);
+  // Split into valid + missing
+  const validCourses = courses.filter(c => c.mark != null && c.credits != null);
+  const missingCourses = courses.filter(c => c.mark == null);
 
-  const weightedSum = courses.reduce((sum, c) => {
-    if (c.mark != null && c.credits != null) {
-      return sum + (c.mark * c.credits);
-    }
-    return sum;
+  const totalCredits = validCourses.reduce((sum, c) => sum + c.credits, 0);
+
+  const weightedSum = validCourses.reduce((sum, c) => {
+    return sum + (c.mark * c.credits);
   }, 0);
 
   const averageMark = totalCredits > 0 ? weightedSum / totalCredits : null;
@@ -34,6 +35,7 @@
   console.log({
     courses,
     totalCredits,
-    averageMark
+    averageMark,
+    missingCourses: missingCourses.map(c => c.course)
   });
 }
