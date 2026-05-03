@@ -20,9 +20,8 @@
     };
   });
 
-  // Split into valid + missing
   const validCourses = courses.filter(c => c.mark != null && c.credits != null);
-  const missingCourses = courses.filter(c => c.mark == null);
+  const missingCourses = courses.filter(c => c.mark == null && c.credits != null);
 
   const totalCredits = validCourses.reduce((sum, c) => sum + c.credits, 0);
 
@@ -32,10 +31,28 @@
 
   const averageMark = totalCredits > 0 ? weightedSum / totalCredits : null;
 
+  const knownPart = validCourses
+    .map(c => `${c.mark}*${c.credits}`)
+    .join(" + ");
+
+  const missingPart = missingCourses
+    .map((c, i) => `m_${i + 1}*${c.credits}`)
+    .join(" + ");
+
+  const numerator = [knownPart, missingPart].filter(Boolean).join(" + ");
+
+  const denominator = courses
+    .filter(c => c.credits != null)
+    .map(c => c.credits)
+    .join(" + ");
+
+  const formula = `(${numerator}) / (${denominator})`;
+
   console.log({
     courses,
     totalCredits,
     averageMark,
-    missingCourses: missingCourses.map(c => c.course)
+    missingCourses: missingCourses.map(c => c.course),
+    formula
   });
 }
